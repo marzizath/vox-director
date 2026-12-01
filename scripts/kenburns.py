@@ -10,6 +10,7 @@ then a slow push-in/out (direction alternates per beat) gives it life.
 
 Usage: python3 kenburns.py <project_dir> [shotkeys]
 """
+import venc  # h264_videotoolbox on Apple Silicon, libx264 elsewhere
 import json
 import os
 import subprocess
@@ -64,7 +65,7 @@ def run(project_dir, only=None):
             out = os.path.join(clip_dir, f"clip_{key}.mp4")
             subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-loop", "1", "-i", img,
                             "-filter_complex", vf, "-map", "[v]", "-t", f"{dur}",
-                            "-c:v", "libx264", "-pix_fmt", "yuv420p", out], check=True)
+                            *venc.args(), "-pix_fmt", "yuv420p", out], check=True)
             shot["clip_path"] = out
             shot.pop("clip_url", None)
             print(f"[{key}] ken-burns -> {out} ({'in' if zin else 'out'}, {dur}s)")

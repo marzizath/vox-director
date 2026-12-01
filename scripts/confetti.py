@@ -5,6 +5,7 @@ Adds the constant tactile motion that gives collage explainers their energy.
 
 Usage: python3 confetti.py <out.mp4> [W H seconds]
 """
+import venc  # h264_videotoolbox on Apple Silicon, libx264 elsewhere
 import os
 import random
 import subprocess
@@ -43,7 +44,7 @@ def run(out, W=540, H=960, secs=6.0, fps=24, n=70):
         img.save(os.path.join(tmp, f"c_{f:04d}.png"))
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(fps),
                     "-i", os.path.join(tmp, "c_%04d.png"),
-                    "-c:v", "libx264", "-pix_fmt", "yuv420p", out], check=True)
+                    *venc.args(), "-pix_fmt", "yuv420p", out], check=True)
     print("confetti ->", out, f"({frames}f, {W}x{H})")
 
 

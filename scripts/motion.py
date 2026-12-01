@@ -10,6 +10,7 @@ shake) sit around them. Frames are drawn with Pillow and piped to ffmpeg.
 This file renders ONE proof act (2008 "KING OF EUROPE") from cr7-act elements.
 Usage: python3 motion.py <project_dir> [W H fps seconds]
 """
+import venc  # h264_videotoolbox on Apple Silicon, libx264 elsewhere
 import json
 import math
 import os
@@ -191,7 +192,7 @@ def render(project_dir, W=1080, H=1440, fps=24, secs=5.5):
     p = subprocess.Popen(
         ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
          "-s", f"{W}x{H}", "-r", str(fps), "-i", "-",
-         "-c:v", "libx264", "-pix_fmt", "yuv420p", out], stdin=subprocess.PIPE)
+         *venc.args(), "-pix_fmt", "yuv420p", out], stdin=subprocess.PIPE)
     n = int(secs * fps); dt = 1.0 / fps
     for f in range(n):
         t = f * dt

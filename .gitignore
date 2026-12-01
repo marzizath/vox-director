@@ -26,3 +26,7 @@ PROMO_SUBMISSIONS.md
 references/*
 !references/*.md
 references/PIPELINE_PLAYBOOK.md
+
+# API keys never go in git
+ark_key.txt
+.env

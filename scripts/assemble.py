@@ -9,6 +9,7 @@ are Pillow PNGs composited with `overlay` (this ffmpeg has no libass/drawtext).
 
 Usage: python3 assemble.py <project_dir>   (default: out/tang-30s)
 """
+import venc  # h264_videotoolbox on Apple Silicon, libx264 elsewhere
 import json
 import os
 import subprocess
@@ -93,7 +94,7 @@ def run(project_dir):
               f"[bg][fg]overlay=(W-w)/2:(H-h)/2,setsar=1,fps={FPS},"
               f"tpad=stop_mode=clone:stop_duration=1[v]")
         ff(["-i", s["clip"], "-an", "-filter_complex", fc, "-map", "[v]", "-t", f"{s['dur']}",
-            "-c:v", "libx264", "-pix_fmt", "yuv420p", out])
+            *venc.args(), "-pix_fmt", "yuv420p", out])
         seg_files.append(out)
 
     # ---- 2) concat all shot segments (video only) ----
@@ -159,7 +160,7 @@ def run(project_dir):
 
     final = os.path.join(project_dir, "final.mp4")
     ff([*inputs, "-filter_complex", filt, "-map", "[v]", "-map", "[a]",
-        "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", final])
+        *venc.args(), "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", final])
     print("FINAL:", final, f"(~{total}s, {len(segs)} shots)")
 
 
