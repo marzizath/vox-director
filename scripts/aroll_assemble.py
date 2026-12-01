@@ -12,6 +12,7 @@ regardless of which model generated that beat.
 
 Usage: python3 aroll_assemble.py <project_dir>
 """
+import venc  # h264_videotoolbox on Apple Silicon, libx264 elsewhere
 import json
 import os
 import subprocess
@@ -63,7 +64,7 @@ def run(project_dir):
         fc = (f"[0:v]scale={W}:{H}:force_original_aspect_ratio=increase,"
               f"crop={W}:{H},setsar=1,fps=24[v]")
         ff(["-i", clip, "-i", audio_path, "-filter_complex", fc, "-map", "[v]", "-map", "1:a:0",
-            "-t", f"{d:.2f}", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", out])
+            "-t", f"{d:.2f}", *venc.args(), "-pix_fmt", "yuv420p", "-c:a", "aac", out])
         muxed.append(out)
         print(f"[{beat['id']}] muxed ({d:.2f}s)")
 

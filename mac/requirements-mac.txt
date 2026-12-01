@@ -1,0 +1,10 @@
+# Everything the Brain vs Wallet engines, the vox-director scripts and the voice tools import.
+numpy
+pillow
+scipy
+opencv-python-headless
+soundfile
+requests
+# local voice-over (Kokoro) and line cutting / speech recognition (Whisper via sherpa-onnx)
+kokoro-onnx
+sherpa-onnx

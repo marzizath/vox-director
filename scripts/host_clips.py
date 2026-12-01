@@ -19,6 +19,7 @@ user, and re-run with --yes once they agree.
 Usage: python3 host_clips.py <project_dir> [only_ids] [--yes] [--redo]
        --redo regenerates the videos even if clips already exist (re-composite is always free)
 """
+import venc  # h264_videotoolbox on Apple Silicon, libx264 elsewhere
 import json
 import os
 import subprocess
@@ -70,7 +71,7 @@ def composite(person, world, dest, size, similarity=0.20, blend=0.06):
           f"colorkey={CHROMA}:{similarity}:{blend},despill=type=green:mix=0.5[fg];"
           f"[bg][fg]overlay=0:0:format=auto,format=yuv420p[v]")
     sh(["ffmpeg", "-y", "-loglevel", "error", "-i", world, "-i", person, "-filter_complex", fc,
-        "-map", "[v]", "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", dest])
+        "-map", "[v]", "-an", *venc.args(18), "-pix_fmt", "yuv420p", dest])
 
 
 def run(project_dir, only=None, confirmed=False, redo=False):

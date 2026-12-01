@@ -22,6 +22,7 @@ here -- wire them in via video_model_fallback if you've confirmed the look.
 
 Usage: python3 aroll_clips.py <project_dir>
 """
+import venc  # h264_videotoolbox on Apple Silicon, libx264 elsewhere
 import json
 import os
 import subprocess
@@ -40,7 +41,7 @@ def cut_segment(src, start, end, dest, pad=0.15):
     dur = max(end - start, 0.1) + pad
     ss = max(start - pad / 2, 0)
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", f"{ss:.2f}", "-i", src,
-                    "-t", f"{dur:.2f}", "-c:v", "libx264", "-c:a", "aac",
+                    "-t", f"{dur:.2f}", *venc.args(), "-c:a", "aac",
                     "-pix_fmt", "yuv420p", dest], check=True)
 
 

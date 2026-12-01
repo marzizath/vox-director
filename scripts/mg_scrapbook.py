@@ -9,6 +9,7 @@ Scrapbook MG assembly (with whip cuts + ending card layout):
 Assumes one clip per beat (beats have no multi-shot). Needs assets/confetti.mp4.
 Usage: python3 mg_scrapbook.py <project_dir>
 """
+import venc  # h264_videotoolbox on Apple Silicon, libx264 elsewhere
 import json
 import math
 import os
@@ -51,7 +52,7 @@ def build_seg(clip, dur, tilt_deg, W, H, out):
           f"[bg][c]overlay=(W-w)/2:(H-h)/2,setsar=1,format=yuv420p,"
           f"tpad=stop_mode=clone:stop_duration=1[v]")
     ff(["-i", clip, "-filter_complex", fc, "-map", "[v]", "-t", f"{dur}",
-        "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p", out])
+        "-an", *venc.args(), "-pix_fmt", "yuv420p", out])
 
 
 def build_ending(cards, W, H, out, tmp):
@@ -72,7 +73,7 @@ def build_ending(cards, W, H, out, tmp):
         prev = f"[o{i}]"
     parts.append(f"{prev}[{len(cards)+1}:v]overlay=0:0:eof_action=repeat,setsar=1,format=yuv420p[v]")
     ff([*inputs, "-filter_complex", ";".join(parts), "-map", "[v]", "-t", f"{END_DUR}",
-        "-c:v", "libx264", "-pix_fmt", "yuv420p", out])
+        *venc.args(), "-pix_fmt", "yuv420p", out])
 
 
 def run(project_dir):
@@ -117,7 +118,7 @@ def run(project_dir):
     total = round(acc, 2)
     body = os.path.join(tmp, "body_whip.mp4")
     ff([*inputs, "-filter_complex", ";".join(chain), "-map", prev,
-        "-c:v", "libx264", "-pix_fmt", "yuv420p", body])
+        *venc.args(), "-pix_fmt", "yuv420p", body])
 
     # beat spans (only the narrated beats, not the ending)
     spans = []
@@ -162,7 +163,7 @@ def run(project_dir):
 
     final = os.path.join(project_dir, "final_mg.mp4")
     ff([*inp, "-filter_complex", ";".join(ch), "-map", "[v]", "-map", "[a]",
-        "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", final])
+        *venc.args(), "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", final])
     print("FINAL:", final, f"(~{total}s, {len(beats)} beats + ending)")
 
 
