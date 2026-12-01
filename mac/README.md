@@ -5,22 +5,19 @@ voice tools and Seedance calls. Nothing renders in the cloud sandbox any more.
 
 ## 1. One-time setup (about 15 minutes, mostly downloads)
 
-1. **Download the episode files.** In the Claude project Library, open the `mac-setup` folder and download all
-   19 parts, `bvw-files-01.zip` to `bvw-files-19.zip`, into your **Downloads** folder (about 10 MB each, 148 MB in all).
-   Leave them as they are. If Safari unzips some of them into folders, that's fine too.
-2. **Open Terminal** (press Cmd + Space, type `Terminal`, press Return) and paste this one line:
+Open **Terminal** (Cmd + Space, type `Terminal`, Return) and paste:
 
-   ```bash
-   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/marzizath/vox-director/main/mac/setup_mac.sh)"
-   ```
+```bash
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/marzizath/vox-director/main/mac/setup_mac.sh)"
+```
 
-   It asks for your Mac password once, for Homebrew. Then it installs ffmpeg, Python 3.12 with all packages,
-   git, the fonts (Poppins, Bangers, Noto Sans Tamil), the local voice (Kokoro) and speech (Whisper) models,
-   vox-director in `~/Code/vox-director`, and unpacks the episode files into `~/Videos/brain-vs-wallet`.
-   If a part is missing or damaged, it names the part to download again. Fix that and paste the same line again.
-   Running it again is always safe.
+It asks for your Mac password once (Homebrew), and once opens the browser to sign in to GitHub
+(press Return, paste the code it shows). Then it installs ffmpeg, Python 3.12 with all packages, git, the fonts
+(Poppins, Bangers, Noto Sans Tamil), the local voice (Kokoro) and speech (Whisper) models, vox-director in
+`~/Code/vox-director`, and downloads the episode files from the private repo `marzizath/brain-vs-wallet`
+into `~/Videos/brain-vs-wallet`. Running it again is always safe and also updates everything.
 
-3. **Open a new Terminal window** so the `bvw` shortcut loads.
+Then **open a new Terminal window** so the `bvw` shortcut loads.
 
 ## 2. Smoke test: render 30 seconds of Ep4
 
@@ -82,3 +79,8 @@ once you approve the device.
 ~/Models/            kokoro/, whisper/
 ~/.venvs/video       Python environment (the `bvw` shortcut turns it on)
 ```
+
+## No GitHub? Library fallback
+
+The same files are in the project Library as `mac-setup/bvw-files-01.zip` … `19.zip`. Put them in Downloads
+and run `bash ~/Code/vox-director/mac/get_bvw_files.sh`.

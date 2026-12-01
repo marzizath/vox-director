@@ -5,7 +5,7 @@
 #
 # Options (put them after the command, e.g.  ... setup_mac.sh)" -- --skip-models):
 #   --skip-models   don't download the local voice / speech models (~500 MB)
-#   --skip-files    don't look for the episode file parts in ~/Downloads
+#   --skip-files    don't fetch the episode files (private repo marzizath/brain-vs-wallet, or Library zip parts in ~/Downloads)
 #
 # Installs: Homebrew, ffmpeg (with the Mac hardware encoder), Python 3.12 + a venv with every package the
 # engines use, git + gh, the on-screen fonts (Poppins, Bangers, Noto Sans Tamil), Kokoro TTS + Whisper models,
@@ -105,12 +105,15 @@ fi
 [ -f "$BVW/ark_key.txt.example" ] || printf "# Paste your BytePlus ModelArk key after the = sign and save as ark_key.txt\nARK_API_KEY=PUT-YOUR-KEY-HERE\n" > "$BVW/ark_key.txt.example"
 
 # ---------- episode files ----------
+FILES_GIT="${BVW_FILES_GIT:-https://github.com/marzizath/brain-vs-wallet.git}"
 if [ "$SKIP_FILES" = 0 ]; then
-  if ls "$HOME/Downloads"/bvw-files-* >/dev/null 2>&1 || [ -n "${BVW_FILES_GIT:-}" ]; then
-    BVW_VENV="$VENV" bash "$VOX/mac/get_bvw_files.sh" "${BVW_FILES_GIT:-$HOME/Downloads}"
+  if ls "$HOME/Downloads"/bvw-files-*.zip >/dev/null 2>&1 && [ -z "${BVW_FILES_GIT:-}" ] && [ ! -d "$BVW/.git" ]; then
+    BVW_VENV="$VENV" bash "$VOX/mac/get_bvw_files.sh" "$HOME/Downloads"
   else
-    echo; echo "No episode file parts in ~/Downloads yet. When they are there, run:"
-    echo "  bash $VOX/mac/get_bvw_files.sh"
+    say "Signing in to GitHub (the episode files are in your private repo)"
+    gh auth status >/dev/null 2>&1 || gh auth login -h github.com -p https -w
+    gh auth setup-git
+    BVW_VENV="$VENV" bash "$VOX/mac/get_bvw_files.sh" "$FILES_GIT"
   fi
 fi
 

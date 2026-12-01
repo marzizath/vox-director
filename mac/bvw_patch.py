@@ -5,8 +5,8 @@ The engines were written in the cloud sandbox, so they point at
 /mnt/project-files/brain-vs-wallet and /home/claude/fonts and always encode with libx264.
 This rewrites, in place and idempotently, every .py/.sh file in the folders given:
 
-  /mnt/project-files/brain-vs-wallet  ->  <BVW root>          (default ~/Videos/brain-vs-wallet)
-  /home/claude/fonts/                 ->  <BVW root>/fonts/
+  /mnt/project-files/brain-vs-wallet  ->  the folder above the engine folder (~/Videos/brain-vs-wallet)
+  /home/claude/fonts/                 ->  that folder + /fonts/
   "-c:v", "libx264" [, "-preset", X] [, "-crf", N]  ->  *__import__("venc").args(N)
   Pool(4)                             ->  Pool(__import__("venc").workers())
   multiprocessing Pool                ->  fork-based Pool (macOS defaults to spawn)
@@ -24,6 +24,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = Path(os.environ.get("BVW_ROOT", Path.home() / "Videos" / "brain-vs-wallet")).expanduser()
 
+ROOTX = 'str(__import__("pathlib").Path(__file__).resolve().parent.parent)'
 ENC = re.compile(r'"-c:v",\s*"libx264"(?:,\s*"-preset",\s*"(\w+)")?(?:,\s*"-crf",\s*"(\d+)")?')
 
 
@@ -33,6 +34,11 @@ def enc_sub(m):
 
 
 def patch_text(s):
+    # Paths become relative to the file itself (<root>/<engine>/x.py -> <root>), so the patched code is the
+    # same on every machine and can live in git: "/mnt/.../brain-vs-wallet/ep4-voices" -> ROOTX + "/ep4-voices"
+    s = s.replace('"/mnt/project-files/brain-vs-wallet', ROOTX + ' + "')
+    s = s.replace('"/home/claude/fonts/', ROOTX + ' + "/fonts/')
+    # anything left in another quoting style: absolute path to this Mac's root
     s = s.replace("/mnt/project-files/brain-vs-wallet", str(ROOT))
     s = s.replace("/home/claude/fonts/", str(ROOT / "fonts") + "/")
     s = ENC.sub(enc_sub, s)

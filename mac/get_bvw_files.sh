@@ -3,7 +3,7 @@
 #
 #   bash get_bvw_files.sh                  # use the bvw-files-*.zip parts in ~/Downloads
 #   bash get_bvw_files.sh /path/to/folder  # parts are somewhere else
-#   bash get_bvw_files.sh https://github.com/<you>/<private-repo>.git   # or clone them from git
+#   bash get_bvw_files.sh https://github.com/marzizath/brain-vs-wallet.git   # clone/update from the private repo
 #
 # Safe to run again: it only adds or refreshes files, then re-checks everything.
 set -euo pipefail
@@ -19,9 +19,9 @@ command -v ffmpeg >/dev/null || die "ffmpeg not found. Run setup_mac.sh first."
 mkdir -p "$BVW"
 
 # ---------- 1. bring the files in ----------
-if [[ "$SRC" == http* || "$SRC" == git@* ]]; then
+if [[ "$SRC" == http* || "$SRC" == git@* || "$SRC" == *.git ]]; then
   say "Fetching episode files from git"
-  if [ -d "$BVW/.git" ]; then git -C "$BVW" pull --ff-only
+  if [ -d "$BVW/.git" ]; then git -C "$BVW" pull --ff-only || die "git pull failed (local changes?). See: git -C $BVW status"
   else
     if [ -n "$(ls -A "$BVW" 2>/dev/null)" ]; then
       git -C "$BVW" init -q && git -C "$BVW" remote add origin "$SRC" 2>/dev/null || true
@@ -42,6 +42,9 @@ fi
 # ---------- 2. check nothing is missing ----------
 say "Checking files"
 cd "$BVW"
+if [ -d .git ] && [ ! -f MANIFEST.sha256 ]; then
+  git fsck --no-dangling >/dev/null 2>&1 && echo "  git copy OK ($(git ls-files | wc -l | tr -d ' ') files)" || die "git copy damaged: delete $BVW and run again"
+else
 [ -f MANIFEST.sha256 ] || die "MANIFEST.sha256 missing: part 01 was not unpacked."
 bad=$(shasum -a 256 -c MANIFEST.sha256 2>/dev/null | grep -v ': OK$' | sed 's/: .*//' || true)
 if [ -n "$bad" ]; then
@@ -53,6 +56,7 @@ if [ -n "$bad" ]; then
   exit 1
 fi
 echo "  all $(wc -l < MANIFEST.sha256 | tr -d ' ') files OK"
+fi
 
 # ---------- 3. voices: FLAC (smaller download) -> WAV (what the engine reads) ----------
 say "Voice lines"
