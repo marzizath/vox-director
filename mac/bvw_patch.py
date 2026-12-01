@@ -63,7 +63,7 @@ def patch_dir(d):
             n += 1
     venc = HERE / "venc.py"
     if venc.exists() and venc.resolve() != (d / "venc.py").resolve():
-        shutil.copy(venc, d / "venc.py")
+        shutil.copyfile(venc, d / "venc.py")
     left = [p.name for p in d.glob("*.py") if "/mnt/project-files" in p.read_text(encoding="utf-8")
             or "/home/claude" in p.read_text(encoding="utf-8")]
     print(f"  {d.name}: patched {n} files" + (f"  (still has cloud paths: {left})" if left else ""))
