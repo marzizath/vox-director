@@ -72,9 +72,11 @@ echo "  $n converted"
 # ---------- 4. Seedance clips -> frame folders the engine plays back ----------
 say "Clip frames"
 CLIPFPS="${BVW_CLIP_FPS:-30}"
-for eng in ep4-engine; do
+for eng in ep*-engine; do
+  ep="${eng%-engine}"; srcs=("$ep"-clips/*.mp4)
+  [ "$ep" = ep4 ] && srcs+=(ep3-clips/*.mp4)     # Ep4 reuses Ep3's c6_accept
   mkdir -p "$eng/clips"
-  for mp4 in ep4-clips/*.mp4 ep3-clips/*.mp4; do
+  for mp4 in "${srcs[@]}"; do
     [ -e "$mp4" ] || continue
     name="$(basename "$mp4" .mp4)"; dst="$eng/clips/$name"
     if [ -d "$dst" ] && [ -n "$(ls -A "$dst")" ]; then continue; fi
