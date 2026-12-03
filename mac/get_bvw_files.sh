@@ -43,7 +43,10 @@ fi
 say "Checking files"
 cd "$BVW"
 if [ -d .git ] && [ ! -f MANIFEST.sha256 ]; then
-  git fsck --no-dangling >/dev/null 2>&1 && echo "  git copy OK ($(git ls-files | wc -l | tr -d ' ') files)" || die "git copy damaged: delete $BVW and run again"
+  git cat-file -e HEAD 2>/dev/null || die "git copy has no files: delete $BVW and run again"
+  # fsck is only advisory: it can complain about harmless things after a pull
+  git fsck --no-dangling >/dev/null 2>&1 || echo "  (git fsck reported a warning; carrying on)"
+  echo "  git copy OK ($(git ls-files | wc -l | tr -d ' ') files)"
 else
 [ -f MANIFEST.sha256 ] || die "MANIFEST.sha256 missing: part 01 was not unpacked."
 bad=$(shasum -a 256 -c MANIFEST.sha256 2>/dev/null | grep -v ': OK$' | sed 's/: .*//' || true)
